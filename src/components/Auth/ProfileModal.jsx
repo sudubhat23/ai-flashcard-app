@@ -10,7 +10,7 @@ export default function ProfileModal({ user, onClose, onUpdateUser }) {
   const [successMsg, setSuccessMsg] = useState('')
   const [errorMsg, setErrorMsg] = useState('')
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault()
     setSuccessMsg('')
     setErrorMsg('')
@@ -21,13 +21,13 @@ export default function ProfileModal({ user, onClose, onUpdateUser }) {
         avatar
       }
       if (newPassword.trim()) {
-        if (newPassword.trim().length < 3) {
-          throw new Error('Password must be at least 3 characters long.')
+        if (newPassword.trim().length < 6) {
+          throw new Error('Password must be at least 6 characters long.')
         }
         updates.password = newPassword.trim()
       }
 
-      const updated = authService.updateProfile(user.username, updates)
+      const updated = await authService.updateProfile(user.username, updates)
       onUpdateUser(updated)
       setSuccessMsg('Profile updated successfully!')
       setNewPassword('')

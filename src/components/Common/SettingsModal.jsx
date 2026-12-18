@@ -1,10 +1,9 @@
 import { useState, useRef } from 'react'
-import { X, Key, Volume2, VolumeX, Upload, Sparkles, Check, AlertCircle } from 'lucide-react'
+import { X, Volume2, VolumeX, Upload, Sparkles, Check, AlertCircle } from 'lucide-react'
 import { authService } from '../../services/authService'
 import { storageService } from '../../services/storageService'
 
 export default function SettingsModal({ user, onClose, onUpdateUser, onDecksImported }) {
-  const [apiKey, setApiKey] = useState(user.settings?.groqApiKey || '')
   const [soundEffects, setSoundEffects] = useState(user.settings?.soundEffects ?? true)
   const [speechSpeed, setSpeechSpeed] = useState(user.settings?.speechSpeed ?? 1)
   const [saveSuccess, setSaveSuccess] = useState(false)
@@ -12,11 +11,10 @@ export default function SettingsModal({ user, onClose, onUpdateUser, onDecksImpo
   const [importSuccess, setImportSuccess] = useState('')
   const fileInputRef = useRef(null)
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e?.preventDefault()
-    const updated = authService.updateProfile(user.username, {
+    const updated = await authService.updateProfile(user.username, {
       settings: {
-        groqApiKey: apiKey.trim(),
         soundEffects,
         speechSpeed
       }
@@ -65,36 +63,8 @@ export default function SettingsModal({ user, onClose, onUpdateUser, onDecksImpo
 
         {/* Body */}
         <div className="p-6 space-y-6 max-h-[80vh] overflow-y-auto">
-          {/* Groq API Key Setup */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                <Key className="w-3.5 h-3.5 text-purple-400" />
-                Custom Groq API Key
-              </label>
-              <a
-                href="https://console.groq.com/keys"
-                target="_blank"
-                rel="noreferrer"
-                className="text-[11px] text-purple-400 hover:underline"
-              >
-                Get Free Key →
-              </a>
-            </div>
-            <input
-              type="password"
-              value={apiKey}
-              onChange={e => setApiKey(e.target.value)}
-              placeholder="gsk_..."
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-purple-500"
-            />
-            <p className="text-[11px] text-slate-500">
-              Note: If left empty, the app will automatically use the built-in AI deck generator fallback.
-            </p>
-          </div>
-
           {/* Sound & Speech Settings */}
-          <div className="space-y-4 pt-2 border-t border-slate-800">
+          <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-semibold text-slate-200 flex items-center gap-2">

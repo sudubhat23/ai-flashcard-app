@@ -80,10 +80,6 @@ export default function App() {
     setDecks(updated)
   }
 
-  const handleExportDeck = (deck) => {
-    storageService.exportUserData(user.username)
-  }
-
   const handleDecksImported = (importedDecks) => {
     setDecks(importedDecks)
   }
@@ -98,11 +94,11 @@ export default function App() {
   const handleSessionDone = (stats) => {
     setSessionStats(stats)
     if (activeDeck) {
-      const currentKnow = activeDeck.stats?.know || 0
+      // Stats describe the most recent session, so all three counts come from the same run.
       const updatedDeck = {
         ...activeDeck,
         stats: {
-          know: Math.max(currentKnow, stats.know || 0),
+          know: stats.know || 0,
           almost: stats.almost || 0,
           nope: stats.nope || 0,
           lastStudied: new Date().toISOString()
@@ -146,7 +142,6 @@ export default function App() {
             onCreateDeck={() => setView('create')}
             onEditDeck={(deck) => { setActiveDeck(deck); setView('edit-deck'); }}
             onDeleteDeck={handleDeleteDeck}
-            onExportDeck={handleExportDeck}
           />
         )}
 

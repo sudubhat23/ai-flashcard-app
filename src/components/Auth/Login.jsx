@@ -12,25 +12,25 @@ export default function Login({ onLoginSuccess }) {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e?.preventDefault()
     setError('')
     setLoading(true)
 
     try {
       if (isRegister) {
-        const user = authService.register({
+        const user = await authService.register({
           username,
           password,
           displayName,
           email
         })
-        if (selectedAvatar) {
-          authService.updateProfile(user.username, { avatar: selectedAvatar })
-        }
-        onLoginSuccess(user)
+        const finalUser = selectedAvatar
+          ? await authService.updateProfile(user.username, { avatar: selectedAvatar })
+          : user
+        onLoginSuccess(finalUser)
       } else {
-        const user = authService.login(username, password)
+        const user = await authService.login(username, password)
         onLoginSuccess(user)
       }
     } catch (err) {
@@ -174,6 +174,7 @@ export default function Login({ onLoginSuccess }) {
                 <input
                   type="password"
                   required
+                  minLength={isRegister ? 6 : undefined}
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   placeholder="••••••••"

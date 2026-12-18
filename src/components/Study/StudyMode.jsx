@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect, useCallback } from 'react'
 import { ArrowLeft, Volume2, Sparkles, HelpCircle, Edit3, RotateCcw, Lightbulb } from 'lucide-react'
 import { playSound, speakText } from '../../utils/audio'
+import { callAI } from '../../utils/aiClient'
 
 export default function StudyMode({ user, deck, onBack, onSessionDone, onChangeMode }) {
   const [idx, setIdx] = useState(0)
@@ -31,15 +32,6 @@ export default function StudyMode({ user, deck, onBack, onSessionDone, onChangeM
   const getAIExplanation = async (type) => {
     setLoadingExp(true)
     setExplanation(null)
-    const apiKey = user.settings?.groqApiKey || import.meta.env.VITE_GROQ_API_KEY
-
-    if (!apiKey) {
-      setExplanation(
-        `💡 Hint for "${card.q}": The core answer is "${card.a}". Focus on the key definition and key terminology to remember this next time!`
-      )
-      setLoadingExp(false)
-      return
-    }
 
     try {
       const prompt = type === 'nope'
@@ -50,24 +42,8 @@ Answer: ${card.a}`
 Question: ${card.q}
 Answer: ${card.a}`
 
-      const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`
-        },
-        body: JSON.stringify({
-          model: 'llama-3.3-70b-versatile',
-          messages: [{ role: 'user', content: prompt }]
-        })
-      })
-      const data = await response.json()
-      if (response.ok && data.choices?.[0]?.message?.content) {
-        setExplanation(data.choices[0].message.content)
-      } else {
-        setExplanation(`💡 Tip: Key point for "${card.q}" is "${card.a}".`)
-      }
-    } catch (e) {
+      setExplanation(await callAI(prompt))
+    } catch {
       setExplanation(`💡 Tip: Key answer for "${card.q}" is "${card.a}".`)
     } finally {
       setLoadingExp(false)
