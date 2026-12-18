@@ -1,4 +1,6 @@
-// AI Generator Service: Handles Groq API, Offline Fallback Templates, and Notes Extraction
+// Flashcard generation: AI via the server proxy, with an offline fallback so the app always works.
+
+import { callAI, parseJsonFromAI } from './aiClient'
 
 const OFFLINE_CARD_BANKS = {
   javascript: [
@@ -42,65 +44,42 @@ const OFFLINE_CARD_BANKS = {
   ]
 }
 
-export const generateCardsWithGroq = async ({ topic, count = 5, apiKey = '' }) => {
-  const effectiveApiKey = apiKey || import.meta.env.VITE_GROQ_API_KEY
+// Keep only cards that have a non-empty question and answer.
+const sanitizeCards = (cards) =>
+  (Array.isArray(cards) ? cards : [])
+    .filter(c => typeof c?.q === 'string' && typeof c?.a === 'string' && c.q.trim() && c.a.trim())
+    .map(c => ({ q: c.q.trim(), a: c.a.trim() }))
 
-  if (!effectiveApiKey) {
-    console.log('No Groq API Key found. Using intelligent offline generator...')
-    return generateOfflineFallbackCards(topic, count)
-  }
-
+export const generateCards = async ({ topic, count = 5 }) => {
   try {
     const prompt = `Generate exactly ${count} educational flashcard question-answer pairs about: "${topic}".
-Return ONLY valid raw JSON with NO markdown formatting, NO backticks, NO explanation text.
+Return ONLY raw JSON with NO markdown formatting, NO backticks, NO explanation text.
 JSON Structure:
 {
   "title": "Deck Title",
-  "topic": "${topic}",
   "cards": [
     { "q": "Clear, concise question?", "a": "Accurate, clear answer." }
   ]
 }`
-
-    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${effectiveApiKey}`
-      },
-      body: JSON.stringify({
-        model: 'llama-3.3-70b-versatile',
-        messages: [{ role: 'user', content: prompt }]
-      })
-    })
-
-    const data = await response.json()
-    if (!response.ok) {
-      console.warn('Groq API Error, falling back to offline cards:', data.error?.message)
-      return generateOfflineFallbackCards(topic, count)
-    }
-
-    const content = data.choices[0].message.content
-    const cleaned = content.replace(/```json|```/g, '').trim()
-    const parsed = JSON.parse(cleaned)
+    const parsed = parseJsonFromAI(await callAI(prompt))
+    const cards = sanitizeCards(parsed.cards).slice(0, count)
+    if (cards.length === 0) throw new Error('AI returned no usable cards')
 
     return {
       title: parsed.title || `${topic} Flashcards`,
-      topic: topic,
-      cards: parsed.cards || []
+      topic,
+      cards,
+      source: 'ai'
     }
   } catch (e) {
-    console.error('Groq AI API error, falling back:', e)
+    console.warn('AI generation unavailable, using offline cards:', e.message)
     return generateOfflineFallbackCards(topic, count)
   }
 }
 
-export const extractCardsFromNotes = async ({ notes, count = 5, apiKey = '' }) => {
-  const effectiveApiKey = apiKey || import.meta.env.VITE_GROQ_API_KEY
-
-  if (effectiveApiKey) {
-    try {
-      const prompt = `Analyze the following study notes and create exactly ${count} high-quality flashcards (Question & Answer pairs).
+export const extractCardsFromNotes = async ({ notes, count = 5 }) => {
+  try {
+    const prompt = `Analyze the following study notes and create exactly ${count} high-quality flashcards (Question & Answer pairs).
 Return ONLY raw JSON with NO markdown formatting:
 {
   "title": "Summary from Notes",
@@ -111,42 +90,31 @@ Return ONLY raw JSON with NO markdown formatting:
 
 NOTES CONTENT:
 ${notes}`
+    const parsed = parseJsonFromAI(await callAI(prompt))
+    const cards = sanitizeCards(parsed.cards).slice(0, count)
+    if (cards.length === 0) throw new Error('AI returned no usable cards')
 
-      const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${effectiveApiKey}`
-        },
-        body: JSON.stringify({
-          model: 'llama-3.3-70b-versatile',
-          messages: [{ role: 'user', content: prompt }]
-        })
-      })
-
-      const data = await response.json()
-      if (response.ok && data.choices?.[0]?.message?.content) {
-        const cleaned = data.choices[0].message.content.replace(/```json|```/g, '').trim()
-        const parsed = JSON.parse(cleaned)
-        return {
-          title: parsed.title || 'Extracted Study Cards',
-          topic: 'Study Notes',
-          cards: parsed.cards || []
-        }
-      }
-    } catch (e) {
-      console.error('Notes AI extraction failed, fallback parser running:', e)
+    return {
+      title: parsed.title || 'Extracted Study Cards',
+      topic: 'Study Notes',
+      cards,
+      source: 'ai'
     }
+  } catch (e) {
+    console.warn('AI extraction unavailable, using rule-based parser:', e.message)
+    return extractCardsRuleBased(notes, count)
   }
+}
 
-  // Fallback Rule-based parser for notes
+// Rule-based parser used when AI is unavailable.
+const extractCardsRuleBased = (notes, count) => {
   const lines = notes.split('\n').filter(l => l.trim().length > 5)
   const cards = []
-  
+
   for (let i = 0; i < lines.length && cards.length < count; i++) {
     const line = lines[i].trim()
     if (line.includes(':') || line.includes('-') || line.includes('?')) {
-      const parts = line.split(/[:\-\?]/)
+      const parts = line.split(/[:\-?]/)
       if (parts.length >= 2 && parts[0].trim().length > 3) {
         cards.push({
           q: parts[0].trim() + (line.includes('?') ? '?' : ''),
@@ -163,20 +131,22 @@ ${notes}`
 
   if (cards.length === 0) {
     cards.push({
-      q: "Summary of provided study notes",
-      a: notes.substring(0, 150) + "..."
+      q: 'Summary of provided study notes',
+      a: notes.substring(0, 150) + '...'
     })
   }
 
   return {
     title: 'Extracted Flashcards',
     topic: 'Notes',
-    cards
+    cards,
+    source: 'offline'
   }
 }
 
 export const generateOfflineFallbackCards = (topic, count = 5) => {
   const normalized = topic.toLowerCase().trim()
+  const capitalizedTopic = topic.charAt(0).toUpperCase() + topic.slice(1)
   let matchedBank = null
 
   for (const key in OFFLINE_CARD_BANKS) {
@@ -189,27 +159,28 @@ export const generateOfflineFallbackCards = (topic, count = 5) => {
   if (matchedBank) {
     const shuffled = [...matchedBank].sort(() => Math.random() - 0.5)
     return {
-      title: `${topic.charAt(0).toUpperCase() + topic.slice(1)} Mastery`,
-      topic: topic,
-      cards: shuffled.slice(0, count)
+      title: `${capitalizedTopic} Mastery`,
+      topic,
+      cards: shuffled.slice(0, count),
+      source: 'offline',
+      generic: false
     }
   }
 
-  // Dynamic procedural topic generator for unknown topics
-  const dynamicCards = []
-  const capitalizedTopic = topic.charAt(0).toUpperCase() + topic.slice(1)
-  
-  dynamicCards.push(
+  // Unknown topic: templated cards. Flagged so the UI can tell the user they are not real study content.
+  const genericCards = [
     { q: `What is the core definition of ${capitalizedTopic}?`, a: `${capitalizedTopic} is a key concept studied in this field to understand fundamental principles and practical applications.` },
-    { q: `What is the primary function or purpose of ${capitalizedTopic}?`, a: `It provides a structured mechanism to analyze, optimize, and organize key processes efficiently.` },
-    { q: `What are the essential components or elements of ${capitalizedTopic}?`, a: `Key components include fundamental rules, core modules, standard practices, and context-specific configurations.` },
-    { q: `How is ${capitalizedTopic} applied in real-world scenarios?`, a: `It is implemented across practical systems to improve outcomes, maintain consistency, and solve complex problems.` },
-    { q: `What is a common best practice when working with ${capitalizedTopic}?`, a: `Follow established guidelines, verify inputs/assumptions, and review edge cases regularly.` }
-  )
+    { q: `What is the primary function or purpose of ${capitalizedTopic}?`, a: 'It provides a structured mechanism to analyze, optimize, and organize key processes efficiently.' },
+    { q: `What are the essential components or elements of ${capitalizedTopic}?`, a: 'Key components include fundamental rules, core modules, standard practices, and context-specific configurations.' },
+    { q: `How is ${capitalizedTopic} applied in real-world scenarios?`, a: 'It is implemented across practical systems to improve outcomes, maintain consistency, and solve complex problems.' },
+    { q: `What is a common best practice when working with ${capitalizedTopic}?`, a: 'Follow established guidelines, verify inputs and assumptions, and review edge cases regularly.' }
+  ]
 
   return {
     title: `${capitalizedTopic} Core Principles`,
-    topic: topic,
-    cards: dynamicCards.slice(0, count)
+    topic,
+    cards: genericCards.slice(0, count),
+    source: 'offline',
+    generic: true
   }
 }

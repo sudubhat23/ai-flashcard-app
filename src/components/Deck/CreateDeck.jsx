@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowLeft, Sparkles, FileText, Plus, Check, AlertCircle } from 'lucide-react'
-import { generateCardsWithGroq, extractCardsFromNotes } from '../../utils/aiGenerator'
+import { generateCards, extractCardsFromNotes } from '../../utils/aiGenerator'
 
 const QUICK_TOPICS = [
   'React Hooks & State',
@@ -13,7 +13,7 @@ const QUICK_TOPICS = [
 
 const COLORS = ['purple', 'blue', 'green', 'amber', 'pink']
 
-export default function CreateDeck({ user, onBack, onDeckCreated }) {
+export default function CreateDeck({ onBack, onDeckCreated }) {
   const [activeTab, setActiveTab] = useState('ai') // 'ai' | 'notes' | 'manual'
   const [topic, setTopic] = useState('')
   const [notes, setNotes] = useState('')
@@ -35,14 +35,23 @@ export default function CreateDeck({ user, onBack, onDeckCreated }) {
 
     try {
       let result
-      const apiKey = user.settings?.groqApiKey || ''
 
       if (activeTab === 'ai') {
         if (!topic.trim()) throw new Error('Please enter a study topic.')
-        result = await generateCardsWithGroq({ topic: topic.trim(), count, apiKey })
+        result = await generateCards({ topic: topic.trim(), count })
+        if (result.generic) {
+          const proceed = window.confirm(
+            `The AI service is unavailable and "${topic.trim()}" isn't in the offline library. ` +
+            'This will create generic placeholder cards. Create the deck anyway?'
+          )
+          if (!proceed) {
+            setLoading(false)
+            return
+          }
+        }
       } else if (activeTab === 'notes') {
         if (!notes.trim()) throw new Error('Please paste your study notes first.')
-        result = await extractCardsFromNotes({ notes: notes.trim(), count, apiKey })
+        result = await extractCardsFromNotes({ notes: notes.trim(), count })
       } else if (activeTab === 'manual') {
         if (!manualTitle.trim()) throw new Error('Please enter a deck title.')
         const validCards = manualCards.filter(c => c.q.trim() && c.a.trim())
@@ -108,16 +117,6 @@ export default function CreateDeck({ user, onBack, onDeckCreated }) {
           <p className="text-xs text-slate-400">Generate instantly with AI, extract from notes, or build manually</p>
         </div>
       </div>
-
-      {/* API Key Status Notice */}
-      {!user.settings?.groqApiKey && !import.meta.env.VITE_GROQ_API_KEY && (
-        <div className="bg-purple-500/10 border border-purple-500/30 rounded-2xl p-4 flex items-center justify-between text-xs text-purple-300">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-purple-400 flex-shrink-0" />
-            <span>Using built-in smart AI fallback engine. You can also add your free Groq key in Settings.</span>
-          </div>
-        </div>
-      )}
 
       {/* Main Creation Card */}
       <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 glass-card shadow-2xl space-y-6">
