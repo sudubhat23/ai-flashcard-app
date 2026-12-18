@@ -131,7 +131,7 @@ export default function CreateDeck({ onBack, onDeckCreated }) {
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            <Sparkles className="w-4 h-4" />
+            <Sparkles className="w-4 h-4 hidden sm:block" />
             AI Topic Generator
           </button>
           <button
@@ -142,7 +142,7 @@ export default function CreateDeck({ onBack, onDeckCreated }) {
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            <FileText className="w-4 h-4" />
+            <FileText className="w-4 h-4 hidden sm:block" />
             Paste Study Notes
           </button>
           <button
@@ -153,7 +153,7 @@ export default function CreateDeck({ onBack, onDeckCreated }) {
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4 hidden sm:block" />
             Manual Cards
           </button>
         </div>

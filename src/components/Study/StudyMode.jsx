@@ -175,7 +175,7 @@ Answer: ${card.a}`
             </p>
 
             <p className="text-xs text-purple-400/80 font-medium animate-pulse">
-              Tap card or press Space to flip ↵
+              Tap card<span className="hidden sm:inline"> or press Space</span> to flip ↵
             </p>
           </div>
 

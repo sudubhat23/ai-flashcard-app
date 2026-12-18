@@ -6,17 +6,17 @@ export default function Header({ user, onOpenProfile, onOpenSettings, onLogout }
 
   return (
     <header className="bg-slate-900/90 border-b border-slate-800 backdrop-blur-md sticky top-0 z-40">
-      <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-        
+      <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+
         {/* Left: Brand */}
-        <div className="flex items-center gap-3 cursor-pointer" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-          <div className="bg-gradient-to-tr from-purple-600 to-indigo-600 p-2 rounded-xl text-white shadow-lg shadow-purple-500/20">
+        <div className="flex items-center gap-3 cursor-pointer min-w-0" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+          <div className="bg-gradient-to-tr from-purple-600 to-indigo-600 p-2 rounded-xl text-white shadow-lg shadow-purple-500/20 flex-shrink-0">
             <Brain className="w-5 h-5" />
           </div>
-          <div>
-            <h1 className="text-lg font-bold tracking-tight text-slate-100 flex items-center gap-1.5">
+          <div className="min-w-0">
+            <h1 className="text-lg font-bold tracking-tight text-slate-100 flex items-center gap-1.5 whitespace-nowrap">
               AI Flashcards
-              <span className="bg-purple-500/10 border border-purple-500/30 text-purple-400 text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full">
+              <span className="hidden sm:inline bg-purple-500/10 border border-purple-500/30 text-purple-400 text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full">
                 v2.0
               </span>
             </h1>
@@ -28,20 +28,21 @@ export default function Header({ user, onOpenProfile, onOpenSettings, onLogout }
         </div>
 
         {/* Right: Streak & User Actions */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
           {/* Streak Badge */}
           <div
-            className="flex items-center gap-1.5 bg-amber-500/10 border border-amber-500/30 text-amber-400 px-3 py-1.5 rounded-full text-xs font-semibold shadow-sm"
+            className="flex items-center gap-1.5 bg-amber-500/10 border border-amber-500/30 text-amber-400 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold shadow-sm whitespace-nowrap"
             title="Daily Study Streak"
           >
             <Flame className="w-4 h-4 text-amber-400 fill-amber-400 animate-pulse" />
-            <span>{user.streakCount || 1} Day Streak</span>
+            <span className="hidden sm:inline">{user.streakCount || 1} Day Streak</span>
+            <span className="sm:hidden">{user.streakCount || 1}</span>
           </div>
 
-          {/* Settings Button */}
+          {/* Settings Button (on phones, reachable from the user menu) */}
           <button
             onClick={onOpenSettings}
-            className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-300 hover:text-slate-100 border border-slate-700/60 transition-all"
+            className="hidden sm:block p-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-300 hover:text-slate-100 border border-slate-700/60 transition-all"
             title="Settings & API Key"
           >
             <Settings className="w-4 h-4" />

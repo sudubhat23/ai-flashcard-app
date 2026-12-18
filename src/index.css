@@ -92,3 +92,20 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(168, 85, 247, 0.7);
 }
+/* Respect users who ask for less motion (OS setting). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Visible keyboard focus for accessibility, without affecting mouse users. */
+:focus-visible {
+  outline: 2px solid #a855f7;
+  outline-offset: 2px;
+}

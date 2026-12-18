@@ -107,7 +107,7 @@ export default function Home({
           </div>
           <div>
             <p className="text-xs text-slate-400 font-medium">Daily Streak</p>
-            <p className="text-2xl font-black text-amber-400">{user.streakCount || 1} Days</p>
+            <p className="text-2xl font-black text-amber-400">{user.streakCount || 1} {(user.streakCount || 1) === 1 ? 'Day' : 'Days'}</p>
           </div>
         </div>
       </div>
