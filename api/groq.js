@@ -2,7 +2,8 @@
 // The browser never sees GROQ_API_KEY. Set it in Vercel → Project → Settings → Environment Variables.
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
-const MODEL = 'llama-3.3-70b-versatile'
+// llama-3.3-70b-versatile was retired by Groq on 2026-08-16. See console.groq.com/docs/deprecations
+const MODEL = 'openai/gpt-oss-120b'
 const MAX_PROMPT_CHARS = 12000
 const MAX_TOKENS = 1024
 
