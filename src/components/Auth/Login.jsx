@@ -55,8 +55,8 @@ export default function Login({ onLoginSuccess }) {
           <h1 className="text-3xl font-extrabold tracking-tight gradient-text">
             AI Flashcards
           </h1>
-          <p className="text-sm text-slate-400 mt-2 flex items-center gap-1.5">
-            <Sparkles className="w-4 h-4 text-purple-400" />
+          <p className="text-sm text-slate-400 mt-2 max-w-xs text-center">
+            <Sparkles className="inline w-4 h-4 mr-1 align-[-2px] text-purple-400" />
             AI-powered smart study companion & study tracker
           </p>
         </div>

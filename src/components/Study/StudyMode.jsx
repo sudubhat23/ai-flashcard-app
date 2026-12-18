@@ -234,7 +234,7 @@ Answer: ${card.a}`
             onClick={handleFlip}
             className="w-full py-3.5 rounded-2xl border border-purple-500/40 bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 font-bold text-sm transition-all"
           >
-            Show Answer (Space)
+            Show Answer<span className="hidden sm:inline"> (Space)</span>
           </button>
         )
       )}
