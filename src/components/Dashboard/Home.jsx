@@ -15,8 +15,7 @@ export default function Home({
   onStudy,
   onCreateDeck,
   onEditDeck,
-  onDeleteDeck,
-  onExportDeck
+  onDeleteDeck
 }) {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('All')
