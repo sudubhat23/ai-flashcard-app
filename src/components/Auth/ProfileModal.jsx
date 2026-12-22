@@ -102,7 +102,7 @@ export default function ProfileModal({ user, onClose, onUpdateUser }) {
               <label className="block text-xs font-semibold uppercase text-slate-400 mb-1.5">
                 Avatar Icon
               </label>
-              <div className="flex gap-2 overflow-x-auto py-1">
+              <div className="flex flex-wrap gap-2 py-1">
                 {authService.DEFAULT_AVATARS.map(emoji => (
                   <button
                     key={emoji}
