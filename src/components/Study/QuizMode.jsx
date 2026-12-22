@@ -1,18 +1,18 @@
 import { useState, useMemo } from 'react'
+import { shuffleWith, newSeed } from '../../utils/shuffle'
 import { ArrowLeft, Check, X, Trophy, Sparkles } from 'lucide-react'
 import { playSound } from '../../utils/audio'
 
 export default function QuizMode({ user, deck, onBack, onSessionDone, onChangeMode }) {
   const [idx, setIdx] = useState(0)
+  const [seed] = useState(newSeed)
   const [selectedOpt, setSelectedOpt] = useState(null)
   const [isAnswered, setIsAnswered] = useState(false)
   const [score, setScore] = useState(0)
   const [streak, setStreak] = useState(0)
   const [sessionStats, setSessionStats] = useState({ know: 0, almost: 0, nope: 0 })
 
-  const cards = useMemo(() => {
-    return [...(deck.cards || [])].sort(() => Math.random() - 0.5)
-  }, [deck])
+  const cards = useMemo(() => shuffleWith(deck.cards || [], seed), [deck, seed])
 
   const card = cards[idx]
   const soundEnabled = user.settings?.soundEffects ?? true
@@ -27,7 +27,7 @@ export default function QuizMode({ user, deck, onBack, onSessionDone, onChangeMo
       .filter(c => c.a !== correctAnswer)
       .map(c => c.a)
 
-    const shuffledOthers = [...otherAnswers].sort(() => Math.random() - 0.5)
+    const shuffledOthers = shuffleWith(otherAnswers, seed + idx)
     const distractors = shuffledOthers.slice(0, 3)
 
     // Fallback distractor generators if deck has few cards
@@ -36,8 +36,8 @@ export default function QuizMode({ user, deck, onBack, onSessionDone, onChangeMo
     }
 
     const pool = [correctAnswer, ...distractors]
-    return pool.sort(() => Math.random() - 0.5)
-  }, [card, deck])
+    return shuffleWith(pool, seed + idx * 31)
+  }, [card, deck, seed, idx])
 
   const handleSelectOption = (opt) => {
     if (isAnswered) return

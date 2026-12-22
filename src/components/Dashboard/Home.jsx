@@ -19,7 +19,6 @@ export default function Home({
 }) {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('All')
-  const [activeMenuId, setActiveMenuId] = useState(null)
 
   // Aggregated Statistics
   const totalCards = useMemo(() => decks.reduce((sum, d) => sum + (d.cards?.length || 0), 0), [decks])

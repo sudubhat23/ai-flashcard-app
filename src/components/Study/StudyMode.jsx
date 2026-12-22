@@ -99,7 +99,7 @@ Answer: ${card.a}`
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [flipped, explanation, loadingExp, handleFlip])
+  }, [flipped, explanation, loadingExp, handleFlip, handleRate])
 
   if (!card) return null
 

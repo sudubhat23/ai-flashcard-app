@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import Header from './components/Dashboard/Header'
 import Home from './components/Dashboard/Home'
 import Login from './components/Auth/Login'
@@ -29,16 +29,6 @@ export default function App() {
   const [sessionStats, setSessionStats] = useState(null)
   const [showProfileModal, setShowProfileModal] = useState(false)
   const [showSettingsModal, setShowSettingsModal] = useState(false)
-
-  // Reload decks whenever user changes
-  useEffect(() => {
-    if (user) {
-      const userDecks = storageService.getUserDecks(user.username)
-      setDecks(userDecks)
-    } else {
-      setDecks([])
-    }
-  }, [user])
 
   // Auth Handlers
   const handleLoginSuccess = (authenticatedUser) => {

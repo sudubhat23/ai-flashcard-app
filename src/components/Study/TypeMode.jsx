@@ -1,17 +1,17 @@
 import { useState, useMemo } from 'react'
+import { shuffleWith, newSeed } from '../../utils/shuffle'
 import { ArrowLeft, CheckCircle, XCircle, Send } from 'lucide-react'
 import { playSound } from '../../utils/audio'
 
 export default function TypeMode({ user, deck, onBack, onSessionDone, onChangeMode }) {
   const [idx, setIdx] = useState(0)
+  const [seed] = useState(newSeed)
   const [userAnswer, setUserAnswer] = useState('')
   const [submitted, setSubmitted] = useState(false)
   const [isCorrect, setIsCorrect] = useState(false)
   const [sessionStats, setSessionStats] = useState({ know: 0, almost: 0, nope: 0 })
 
-  const cards = useMemo(() => {
-    return [...(deck.cards || [])].sort(() => Math.random() - 0.5)
-  }, [deck])
+  const cards = useMemo(() => shuffleWith(deck.cards || [], seed), [deck, seed])
 
   const card = cards[idx]
   const soundEnabled = user.settings?.soundEffects ?? true

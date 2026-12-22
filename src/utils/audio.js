@@ -74,7 +74,7 @@ export const playSound = (type, enabled = true) => {
         osc.stop(now + idx * 0.1 + 0.3)
       })
     }
-  } catch (e) {
+  } catch {
     // Audio context failed or blocked by browser policy
   }
 }
