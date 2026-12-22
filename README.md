@@ -1,8 +1,14 @@
 # AI Flashcards
 
+[![CI](https://github.com/sudubhat23/ai-flashcard-app/actions/workflows/ci.yml/badge.svg)](https://github.com/sudubhat23/ai-flashcard-app/actions/workflows/ci.yml)
+
 A study app that turns any topic or set of notes into flashcards, then helps you learn them with flip, quiz, and typing modes. Decks, progress, and settings are stored per user in the browser.
 
 **Live demo:** https://ai-flashcard-app-green.vercel.app
+
+| Home | Flip study | Quiz |
+|---|---|---|
+| ![Home dashboard](docs/screenshots/home.png) | ![Flip study mode](docs/screenshots/study.png) | ![Quiz mode](docs/screenshots/quiz.png) |
 
 ## Features
 
@@ -20,6 +26,7 @@ A study app that turns any topic or set of notes into flashcards, then helps you
 - Tailwind CSS 4
 - Vercel serverless function for the AI proxy
 - Web Crypto API for password hashing (PBKDF2-SHA256)
+- Vitest for unit tests, GitHub Actions for CI
 
 ## Running locally
 
@@ -27,6 +34,25 @@ A study app that turns any topic or set of notes into flashcards, then helps you
 npm install
 npm run dev
 ```
+
+### Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the dev server |
+| `npm run lint` | Run ESLint |
+| `npm test` | Run the unit tests |
+| `npm run build` | Production build |
+
+## Testing
+
+The tests cover the logic that matters most and doesn't need a browser:
+
+- **Auth:** registration, the password hash never being stored in plain text, login and wrong-password handling, upgrading legacy accounts, and password changes.
+- **AI generation:** AI responses with malformed cards, fallback when the AI is unavailable, and flagging generic placeholder decks.
+- **Proxy:** method and input validation, the key being attached server-side only, the current model being used, and rate limiting.
+
+CI runs lint, tests, and the build on every push and pull request.
 
 `npm run dev` runs only the frontend. To test AI generation locally, run the app with `vercel dev` so the `/api/groq` function is available. Without it, the app uses the offline fallback.
 
@@ -50,6 +76,6 @@ See `.env.example` for the format.
 
 ## Next steps
 
-- Visual polish: loading, empty, and error states, plus mobile layout.
+- Cloud sync and server-side accounts, so decks follow the user across devices.
 - Spaced repetition using the existing study ratings.
-- Tests for the storage, auth, and generator logic, with CI.
+- A light theme and more component tests for the study modes.
